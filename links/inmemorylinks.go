@@ -45,6 +45,10 @@ func (links *inMemoryLinks) Add(user string, link string) error {
 		links.addLinksForUser(user)
 	}
 
+	if link == "" {
+		return fmt.Errorf("Cannot add empty link")
+	}
+
 	links.links[user].Insert(link)
 	return nil
 }
