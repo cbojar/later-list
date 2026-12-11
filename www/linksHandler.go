@@ -3,7 +3,6 @@ package www
 import (
 	"fmt"
 	"net/http"
-	"strings"
 
 	l "github.com/cbojar/later-list/links"
 	t "github.com/cbojar/later-list/telegram"
@@ -15,10 +14,20 @@ type linksHandler struct {
 }
 
 func (handler *linksHandler) List(response http.ResponseWriter, request *http.Request) {
-	var userLinks []string = handler.links.All(request.PathValue("user"))
-	response.Header().Set("Content-Type", "text/plain")
+	var user string = request.PathValue("user")
+	var userLinks []string = handler.links.All(user)
+
+	response.Header().Set("Content-Type", "text/html")
 	response.WriteHeader(200)
-	fmt.Fprintf(response, "%s\n", strings.Join(userLinks, "\n"))
+
+	fmt.Fprintf(response, "<!DOCTYPE html>\n<html>\n<head>\n<title>Links list for @%s</title>\n</head>\n", user)
+	fmt.Fprintf(response, "<body>\n<h1>Links list for @%s</h1>\n<ul>\n", user)
+
+	for _, userLink := range userLinks {
+		fmt.Fprintf(response, "<li><a href=\"%[1]s\">%[1]s</a></li>\n", userLink)
+	}
+
+	fmt.Fprintf(response, "</ul>\n</body>\n</html>\n")
 }
 
 func (handler *linksHandler) Add(response http.ResponseWriter, request *http.Request) {
