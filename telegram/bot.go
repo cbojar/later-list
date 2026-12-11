@@ -92,7 +92,7 @@ func (bot *bot) handleList(context t.Context) error {
 		message.WriteString("No links")
 	} else {
 		for _, link := range allLinks {
-			fmt.Fprintln(message, link)
+			fmt.Fprintf(message, "%s\n\n", link)
 		}
 	}
 
